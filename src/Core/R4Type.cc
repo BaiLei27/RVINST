@@ -70,6 +70,6 @@ auto R4Type::calculateKeyID() -> KeyT
 
 auto R4Type::buildTable() -> const BiLookupTable<KeyT> *
 {
-    static const auto *s_TABLE= makeLookupTable(G_INST_TABLE, G_ManualBaseURL);
+    static const auto *s_TABLE= makeLookupTable(G_INST_TABLE);
     return s_TABLE;
 }

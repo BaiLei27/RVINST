@@ -124,7 +124,7 @@ void IType::mnemonicHelper()
             if(InstAssembly_.size() > 1) InstAssembly_.resize(1);
             return;
         }
-        // Zicsr: csrr* rd, csr, rs1/uimm �?known G CSRs by name, else 0xNNN
+        // Zicsr: csrr* rd, csr, rs1/uimm known G CSRs by name, else 0xNNN
         auto rd                  = isa::LookupRegName(Layout_.I.rd, HasSetABI_);
         const uint16_t CSRN      = Layout_.I.imm0tB & 0xFFF;
         const std::string CSR_STR= [&] {
@@ -225,7 +225,7 @@ util::Expected_u<const InstLayout *> IType::Assembly()
             return &Layout_;
         }
 
-        // f3=2 �?RV128I lq (I-imm load); f3=0/1 �?fence*
+        // f3=2   RV128I lq (I-imm load); f3=0/1 fence*
         if(PAYLOAD <= 1) {
             Layout_.I.rd  = 0;
             Layout_.I.rs1 = 0;
@@ -322,7 +322,7 @@ auto IType::calculateKeyID() -> KeyT
     case OpcMap::OP_IMM:
     case OpcMap::OP_IMM_32:
     case OpcMap::OP_IMM_64: {
-        // imm[10] only �?wider shamts must not disturb the key
+        // imm[10] only wider shamts must not disturb the key
         const uint8_t FUNCT=
             IImmShape::SHIFT == DetectIImmShape(Layout_.I.opc, Layout_.I.fct3)
                 ? (Layout_.I.imm0tB >> 10 & 1 ? 0x20 : 0) // NOLINT
@@ -337,7 +337,7 @@ auto IType::calculateKeyID() -> KeyT
         }
         break;
     case OpcMap::SYSTEM:
-        // f3=0 �?ecall/ebreak keyed by imm12; else Zicsr keyed by f3<<8
+        // f3=0 ecall/ebreak keyed by imm12; else Zicsr keyed by f3<<8
         Key_= 0 == Layout_.I.fct3 ? SYSTEM_K(Layout_.I.imm0tB, Layout_.I.opc)
                                   : SYSTEM_K(Layout_.I.fct3 << 8, Layout_.I.opc);
         break;
@@ -349,6 +349,6 @@ auto IType::calculateKeyID() -> KeyT
 
 auto IType::buildTable() -> const BiLookupTable<KeyT> *
 {
-    static const auto *s_TABLE= makeLookupTable(G_INST_TABLE, G_ManualBaseURL);
+    static const auto *s_TABLE= makeLookupTable(G_INST_TABLE);
     return s_TABLE;
 }

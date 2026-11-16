@@ -9,6 +9,7 @@
 
 class IBaseInstType {
 public:
+    static constexpr std::string_view G_MANUAL_BASE_URL { "https://riscv.github.io/riscv-unified-db/manual/html/isa/isa_20240411/insts/" };
     using KeyT= uint32_t; // NOLINT
 
     struct InstInfo {
@@ -17,8 +18,6 @@ public:
         KeyT keyID_ {};
         uint16_t opcode_ {};
     };
-
-    static constexpr std::string_view G_ManualBaseURL { "https://riscv.github.io/riscv-unified-db/manual/html/isa/isa_20240411/insts/" };
 
 protected:
     std::optional<BiLookupTable<KeyT>::IndexInfo> FunctOpcAndXlenCache_;
@@ -83,8 +82,7 @@ protected:
     void setBitsField(std::initializer_list<uint32_t> bits);
     void setBitsField(std::span<const uint32_t> bits);
 
-    [[nodiscard]] static const BiLookupTable<KeyT> *
-        makeLookupTable(std::span<const InstInfo> entries, std::string_view baseURL);
+    [[nodiscard]] static const BiLookupTable<KeyT> *makeLookupTable(std::span<const InstInfo> entries);
 };
 
 // Date:25/12/19/16:23
