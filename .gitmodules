@@ -1,3 +1,6 @@
 [submodule "Logger"]
 	path = Logger
 	url = git@github.com:BaiLei27/Logger.git
+[submodule "cmake"]
+	path = cmake
+	url = git@github.com:BaiLei27/cmake.git
