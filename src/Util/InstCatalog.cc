@@ -1,4 +1,7 @@
+#include <algorithm>
+#include <array>
 #include <cctype>
+#include <span>
 
 #include "Core/BType.hh"
 #include "Core/CType.hh"
@@ -13,16 +16,23 @@
 namespace util {
 namespace {
 
-    // Lowercase alnum only: "R4-Type" / "r-4" → "r4type" / "r4".
-    [[nodiscard]] std::string NormalizeFormatToken(std::string_view s)
+    [[nodiscard]] constexpr bool NEEDS_NORM(char c) noexcept
     {
-        std::string out;
-        out.reserve(s.size());
-        for(const auto &c: s) {
-            if('-' == c || '_' == c || ' ' == c) continue;
-            out.push_back(static_cast<char>(std::tolower(c)));
+        return '-' == c || '_' == c || ' ' == c || ('A' <= c && c <= 'Z');
+    }
+
+    // Stack-normalize separators/case; empty optional if token cannot be a format name.
+    [[nodiscard]] std::optional<std::string_view> NormalizeFormatToken(std::string_view s,
+                                                                       std::span<char> buf)
+    {
+        size_t n {};
+        for(const unsigned char UC: s) {
+            const char C= static_cast<char>(UC);
+            if('-' == C || '_' == C || ' ' == C) continue;
+            if(n >= buf.size()) return std::nullopt;
+            buf[n++]= static_cast<char>(std::tolower(UC));
         }
-        return out;
+        return std::string_view(buf.data(), n);
     }
 
 } // namespace
@@ -30,6 +40,9 @@ namespace {
 std::vector<InstCatalog> GetAllInstructions(std::optional<InstFormat> filter)
 {
     std::vector<InstCatalog> out;
+    out.reserve(RType::G_INST_TABLE.size() + R4Type::G_INST_TABLE.size() + IType::G_INST_TABLE.size()
+                + SType::G_INST_TABLE.size() + BType::G_INST_TABLE.size() + UType::G_INST_TABLE.size()
+                + JType::G_INST_TABLE.size() + CType::G_INST_TABLE.size());
 
     auto addTable= [&](const auto &table, InstFormat fmt) {
         for(const auto &e: table) {
@@ -55,18 +68,45 @@ std::optional<InstFormat> StringToFormat(std::string_view s)
 {
     if(s.empty()) return std::nullopt;
 
-    const std::string N= NormalizeFormatToken(s);
+    std::array<char, 16> buf {};
+    std::string_view key= s;
+    if(std::ranges::any_of(s, NEEDS_NORM)) {
+        const auto NORM= NormalizeFormatToken(s, buf);
+        if(!NORM) return std::nullopt;
+        key= *NORM;
+    }
 
-    // R4 before R: "r4" / "r4type" must not collapse to InstFormat::R
-    if("r4" == N || "r4type" == N || "r4t" == N) return InstFormat::R4;
-    if("r" == N || "rtype" == N || "rt" == N) return InstFormat::R;
-    if("i" == N || "itype" == N || "it" == N) return InstFormat::I;
-    if("s" == N || "stype" == N || "st" == N) return InstFormat::S;
-    if("b" == N || "btype" == N || "bt" == N) return InstFormat::B;
-    if("u" == N || "utype" == N || "ut" == N) return InstFormat::U;
-    if("j" == N || "jtype" == N || "jt" == N) return InstFormat::J;
-    if("c" == N || "ctype" == N || "ct" == N) return InstFormat::C;
+    // Exact match; R4 aliases listed first for readability (order does not affect correctness).
+    static constexpr std::pair<std::string_view, InstFormat> S_TABLE[]= {
+        { "r4",     InstFormat::R4 },
+        { "r4type", InstFormat::R4 },
+        { "r4t",    InstFormat::R4 },
+        { "r",      InstFormat::R  },
+        { "rtype",  InstFormat::R  },
+        { "rt",     InstFormat::R  },
+        { "i",      InstFormat::I  },
+        { "itype",  InstFormat::I  },
+        { "it",     InstFormat::I  },
+        { "s",      InstFormat::S  },
+        { "stype",  InstFormat::S  },
+        { "st",     InstFormat::S  },
+        { "b",      InstFormat::B  },
+        { "btype",  InstFormat::B  },
+        { "bt",     InstFormat::B  },
+        { "u",      InstFormat::U  },
+        { "utype",  InstFormat::U  },
+        { "ut",     InstFormat::U  },
+        { "j",      InstFormat::J  },
+        { "jtype",  InstFormat::J  },
+        { "jt",     InstFormat::J  },
+        { "c",      InstFormat::C  },
+        { "ctype",  InstFormat::C  },
+        { "ct",     InstFormat::C  },
+    };
 
+    for(const auto &[K, FMT]: S_TABLE) {
+        if(key == K) return FMT;
+    }
     return std::nullopt;
 }
 

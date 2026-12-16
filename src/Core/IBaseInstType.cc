@@ -49,12 +49,12 @@ const BiLookupTable<IBaseInstType::KeyT>::NameInfo &IBaseInstType::LookupNameAnd
 {
     if(NameAndXlenCache_) return *NameAndXlenCache_;
 
-    static const BiLookupTable<KeyT>::NameInfo K_UNDEF {
+    static const BiLookupTable<KeyT>::NameInfo S_UNDEF {
         .manual_= "Not available",
         .XLEN_  = "UNDEF",
         .name_  = "unimp",
     };
-    return K_UNDEF;
+    return S_UNDEF;
 }
 
 BiLookupTable<IBaseInstType::KeyT>::IndexInfo IBaseInstType::LookupIdxAndInfo() const
@@ -102,7 +102,7 @@ void IBaseInstType::setBitsField(std::span<const uint32_t> bits)
 }
 
 const BiLookupTable<IBaseInstType::KeyT> *
-    IBaseInstType::makeLookupTable(std::span<const InstInfo> entries, std::string_view baseURL)
+    IBaseInstType::makeLookupTable(std::span<const InstInfo> entries)
 {
     BiLookupTable<KeyT>::intMapName_u code2info;
     BiLookupTable<KeyT>::strMapIndex_u name2info;
@@ -122,8 +122,8 @@ const BiLookupTable<IBaseInstType::KeyT> *
         if(0U == entry.opcode_ && !entry.name_.starts_with("c.")) continue;
 
         std::string manualURL;
-        manualURL.reserve(baseURL.size() + entry.name_.size());
-        manualURL.append(baseURL);
+        manualURL.reserve(G_MANUAL_BASE_URL.size() + entry.name_.size());
+        manualURL.append(G_MANUAL_BASE_URL);
         manualURL.append(entry.name_);
 
         // emplace binary-searches the insertion point, so flat_map stays

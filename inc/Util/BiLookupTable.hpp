@@ -29,6 +29,11 @@ public:
     using intMapName_u = std::flat_map<KeyT, NameInfo>;
     using strMapIndex_u= std::flat_map<std::string_view, IndexInfo>;
 
+private:
+    strMapIndex_u Name2IdxInfo_;
+    intMapName_u Code2NameInfo_;
+
+public:
     BiLookupTable(const intMapName_u &code2info,
                   const strMapIndex_u &name2info)
         : Code2NameInfo_(code2info),
@@ -48,13 +53,13 @@ public:
     std::optional<NameInfo> Find(KeyT code) const noexcept
     {
         auto it= Code2NameInfo_.find(code);
-        return it != Code2NameInfo_.end() ? std::make_optional(it->second) : std::nullopt;
+        return it != Code2NameInfo_.end() ? it->second : std::nullopt;
     }
 
     std::optional<IndexInfo> Find(std::string_view name) const noexcept
     {
         auto it= Name2IdxInfo_.find(name);
-        return it != Name2IdxInfo_.end() ? std::make_optional(it->second) : std::nullopt;
+        return it != Name2IdxInfo_.end() ? it->second : std::nullopt;
     }
 
     bool Contains(KeyT code) const noexcept { return Code2NameInfo_.contains(code); }
@@ -118,10 +123,6 @@ public:
         std::format_to(out, "==============================================================================================\n\n");
         std::print("{}", buf);
     }
-
-private:
-    strMapIndex_u Name2IdxInfo_;
-    intMapName_u Code2NameInfo_;
 };
 
 // Date:25/12/21/12:49
